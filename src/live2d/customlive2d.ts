@@ -62,9 +62,20 @@ class MeshRenderer {
       uniform float alpha;
       uniform bool masked;
       out vec4 color;
+      // Sample four subpixels in atlas space, including when drawing a mask.
+      // The half-pixel gradients select the mip level for each subpixel.
+      vec4 sampleAtlas(){
+        vec2 dx = dFdx(coord) * 0.5;
+        vec2 dy = dFdy(coord) * 0.5;
+        vec2 a = (dx + dy) * 0.5;
+        vec2 b = (dx - dy) * 0.5;
+        return 0.25 * (
+          textureGrad(atlas,coord+a,dx,dy) + textureGrad(atlas,coord-a,dx,dy) +
+          textureGrad(atlas,coord+b,dx,dy) + textureGrad(atlas,coord-b,dx,dy));
+      }
       void main(){
         float coverage = masked ? texelFetch(mask,ivec2(gl_FragCoord.xy),0).a : 1.;
-        color = texture(atlas,coord) * (alpha*coverage);
+        color = sampleAtlas() * (alpha*coverage);
       }`);
     gl.attachShader(program,vertex);
     gl.attachShader(program,fragment);
@@ -124,6 +135,8 @@ class MeshRenderer {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,premultiply);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.generateMipmap(gl.TEXTURE_2D);
   }
 
