@@ -161,3 +161,70 @@ def read_prefab(root, bundle, cabs):
                                 visible=value['MotionAffectVisibleIndex']))
         data = dict(version=1, meshes=list(meshes.values()), expressions=expressions, motions=motions)
         yield go.m_Name, data, tex_path, path_id
+
+
+def recover_parameters(data, folder):
+    """Infer isolated expression layers only. Never fit a full rig from sparse poses."""
+    expressions = data["expressions"]
+    if len(expressions) < 4:
+        return []
+    cdi = list(folder.glob("*.cdi3.json"))
+    if len(cdi) != 1:
+        return []
+    def read(path):
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+
+    files = {}
+    for path in folder.rglob("*.exp3.json"):
+        name = path.name.removesuffix(".exp3.json")
+        if name in files:
+            return []
+        files[name] = path
+    rows = []
+    for pose in expressions:
+        path = files.get(pose["name"])
+        if path is None:
+            return []
+        rows.append({p["Id"]: p for p in read(path)["Parameters"]})
+
+    # Reject even non-CDI competitors that fire exclusively in the same pose.
+    triggers = {}
+    for key in set().union(*rows):
+        active = [i for i, row in enumerate(rows) if row.get(key, {}).get("Value", 0)]
+        if len(active) == 1:
+            triggers.setdefault(active[0], []).append(key)
+    protected = {t["mesh"] for e in expressions for k in ("eyes", "mouth") for t in e[k]}
+    poses = [{t["mesh"]: t for t in e["pose"]} for e in expressions]
+    labels = {p["Id"]: p["Name"] for p in read(cdi[0])["Parameters"]}
+    result = []
+    for index, keys in sorted(triggers.items()):
+        if len(keys) != 1:
+            continue
+        key = keys[0]
+        maximum = rows[index][key]["Value"]
+        if (key not in labels or not 0 < maximum <= 1
+                or any(row.get(key, {}).get("Blend") != "Add" for row in rows)):
+            continue
+        channels = []
+        for i, mesh in enumerate(data["meshes"]):
+            if i in protected or any(i not in pose for pose in poses):
+                continue
+            tracks = [pose[i] for pose in poses]
+            if any((t["opacity"][-1] > 0) != (j == index) for j, t in enumerate(tracks)):
+                continue
+            alpha = tracks[index]["opacity"]
+            if alpha != sorted(alpha):
+                continue
+            if len({t["order"][-1] for t in tracks}) != 1:
+                continue
+            def endpoint(t):
+                k = t["frames"][-1]
+                return mesh["base"] if k < 0 else t["blocks"][k]
+            # A layer with independently moving geometry is not separable.
+            if len({endpoint(t) for j, t in enumerate(tracks) if j != index}) != 1:
+                continue
+            channels.append(i)
+        if channels:
+            result.append(dict(id=key, name=labels[key], expression=expressions[index]["name"],
+                               maximum=maximum, meshes=channels))
+    return result

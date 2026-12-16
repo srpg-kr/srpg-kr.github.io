@@ -4,6 +4,9 @@ type Track = {
   opacity?: number[]; order?: number[]; decoded?: Float32Array[];
 };
 type Pose = {name: string; pose: Track[]; eyes: Track[]; mouth: Track[]; duration: number};
+type LayerControl = {
+  id: string; name: string; maximum: number; expression: string; meshes: number[];
+};
 type Motion = {name: string; pose: Track[]; visible: number[]};
 type Part = {
   index: number; count: number; base: string; uv: string; triangles: number[];
@@ -234,6 +237,8 @@ export class CustomLive2D {
   private renderer?: MeshRenderer;
   private expressions: Pose[] = [];
   private motions: Motion[] = [];
+  private controls: LayerControl[] = [];
+  private overrides = new Map<string, number>();
   private current?: Pose;
   private previous?: Pose;
   private started = 0;
@@ -265,6 +270,7 @@ export class CustomLive2D {
     if (signal.aborted) return;
     this.expressions = data.expressions;
     this.motions = data.motions;
+    this.controls = data.parameters ?? [];
     this.current = this.neutral();
     this.renderer = new MeshRenderer(gl,data.meshes,image);
   }
@@ -275,12 +281,43 @@ export class CustomLive2D {
   getAvailableExpressions() { return this.expressions.map(e=>e.name); }
   getAvailableMotionGroups() { return this.motions.length ? ['Motion'] : []; }
   getAvailableMotions() { return this.motions.map(m=>m.name); }
-  getParameters() { return []; }
+  getParameters() { return []; } // Cubism handles are unavailable for baked meshes.
+  getLayerControls() {
+    return this.controls.map(control => {
+      const baseline = control.expression === this.current?.name ? control.maximum : 0;
+      return {...control, baseline, value: this.overrides.get(control.id) ?? baseline};
+    });
+  }
+  setLayer(id: string, value: number) {
+    const control = this.controls.find(p => p.id === id);
+    if (!control || !Number.isFinite(value)) return;
+    const baseline = control.expression === this.current?.name ? control.maximum : 0;
+    if (value === baseline) this.overrides.delete(id);
+    else this.overrides.set(id, Math.min(control.maximum, Math.max(0, value)));
+  }
+  private applyLayers(meshes: Mesh[]) {
+    for (const [id, value] of this.overrides) {
+      const control = this.controls.find(p => p.id === id)!;
+      const pose = this.expressions.find(e => e.name === control.expression)!;
+      for (const index of control.meshes) {
+        const track = pose.pose.find(t => t.mesh === index)!;
+        // Recorded fades are eased. Use opacity to locate the actual parameter value.
+        const alpha = track.opacity!;
+        const end = alpha.length - 1;
+        const target = alpha[end] * value / control.maximum;
+        const hi = alpha.findIndex(a => a >= target);
+        const frame = hi <= 0 ? 0 : hi-1 + (target-alpha[hi-1])/(alpha[hi]-alpha[hi-1]);
+        applyTracks(meshes, [track], end ? frame/end : 0);
+        meshes[index].alpha = target;
+      }
+    }
+  }
   get hasMouth() { return this.expressions.some(e=>e.mouth.length); }
   get hasEyes() { return this.expressions.some(e=>e.eyes.length); }
   setMouth(value: number) { this.mouth = value; }
   setEyeBlink(value: boolean) { this.blink = value; }
   setExpression(name: string) {
+    this.overrides.clear();
     const next = this.expressions.find(e=>e.name===name) ?? this.neutral();
     if (next === this.current) return;
     this.previous = this.current;
@@ -308,6 +345,7 @@ export class CustomLive2D {
       else applyTracks(meshes,e.pose, this.previous ? 2*t-1 : 1);
       if (t===1) {
         this.previous = undefined;
+        this.applyLayers(meshes);
         const phase = (now%3800)/225;
         if (this.blink && phase<1) applyTracks(meshes,e.eyes,Math.sin(phase*Math.PI));
         if (this.mouth) applyTracks(meshes,e.mouth,1-this.mouth);

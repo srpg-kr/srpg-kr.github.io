@@ -26,3 +26,11 @@
     background: #f0f0f0;
     color: black;
   }
+.layer-control { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 1rem; font-variant-numeric: tabular-nums; }
+.layer-control label { grid-column: 1 / -1; }
+.layer-control label, .layer-control input { display: block; width: 100%; }
+.layer-control input { margin: 8px 0; }
+.layer-control small, .parameter-id, .layer-help { color: #bbb; font-size: 12px; overflow-wrap: anywhere; }
+.parameter-id { margin-left: 6px; }
+.layer-control button[type="button"] { width: auto; margin-left: 12px; padding: 4px 10px; }
+.layer-control button:disabled { opacity: .55; }

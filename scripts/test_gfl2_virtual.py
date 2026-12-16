@@ -149,3 +149,31 @@ class RawSyncTests(unittest.TestCase):
         self.assertEqual((self.root / self.b).read_bytes(), b"old")
         self.assertTrue((self.root / self.c).is_file())
         self.assertIn('"1"', (self.root / "current.json").read_text())
+
+class ParameterRecoveryTests(unittest.TestCase):
+    def test_isolated_layer_and_conflicts(self):
+        import json
+        from gfl2_live2d.custom import recover_parameters
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "model.cdi3.json").write_text(json.dumps({
+                "Parameters": [{"Id": "Param", "Name": "Tears"}]}))
+            expressions = []
+            for i in range(4):
+                value = 0.8 if i == 2 else 0
+                path = folder / f"pose{i}.exp3.json"
+                path.write_text(json.dumps({"Parameters": [
+                    {"Id": "Param", "Blend": "Add", "Value": value}]}))
+                track = dict(mesh=0, frames=[-1, -1], opacity=[0, value], order=[1, 1])
+                expressions.append(dict(name=f"pose{i}", eyes=[], mouth=[], pose=[track]))
+            data = dict(expressions=expressions, meshes=[dict(base="rest")])
+            self.assertEqual(recover_parameters(data, folder), [dict(
+                id="Param", name="Tears", expression="pose2", maximum=0.8, meshes=[0])])
+            expressions[0]["eyes"] = [dict(mesh=0)]
+            self.assertEqual(recover_parameters(data, folder), [])
+            expressions[0]["eyes"] = []
+            path = folder / "pose2.exp3.json"
+            obj = json.loads(path.read_bytes())
+            obj["Parameters"].append({"Id": "Other", "Blend": "Add", "Value": 1})
+            path.write_text(json.dumps(obj))
+            self.assertEqual(recover_parameters(data, folder), [])

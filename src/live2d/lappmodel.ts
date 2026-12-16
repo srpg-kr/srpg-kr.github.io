@@ -83,12 +83,22 @@ export class LAppModel extends CubismUserModel {
    * @param dir
    * @param fileName
    */
+  public displayInfo: Promise<Record<string, string>> = Promise.resolve({});
+
   public loadAssets(dir: string, fileName: string): void {
     this._modelHomeDir = dir;
 
     fetch(`${this._modelHomeDir}${fileName}`)
       .then(response => response.arrayBuffer())
       .then(arrayBuffer => {
+        this.displayInfo = (async () => {
+          const refs = JSON.parse(new TextDecoder().decode(arrayBuffer)).FileReferences;
+          if (!refs?.DisplayInfo) return {};
+          const response = await fetch(dir + refs.DisplayInfo);
+          if (!response.ok) return {};
+          const cdi = await response.json();
+          return Object.fromEntries((cdi.Parameters ?? []).map(p => [p.Id, p.Name]));
+        })().catch(() => ({}));
         const setting: ICubismModelSetting = new CubismModelSettingJson(
           arrayBuffer,
           arrayBuffer.byteLength

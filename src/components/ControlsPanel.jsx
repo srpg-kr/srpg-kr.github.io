@@ -1,4 +1,5 @@
 // src/components/ControlsPanel.jsx
+import { parameterName } from '../live2d/parameterNames';
 import React, { useState, useEffect } from 'react';
 import { LAppDelegate } from '../live2d/lappdelegate';
 import { ColorPicker, useColor } from "react-color-palette";
@@ -53,6 +54,8 @@ function BuyMeACoffeeButton({ user }) {
 function ControlsPanel({ refreshFlag }) {
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
   const [bgColor, setBgColor] = useColor(localStorage.getItem("bgcolor") || "#ffffffff");
+  const [names, setNames] = useState({});
+  const [layers, setLayers] = useState([]);
   const [custom, setCustom] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [mouth, setMouth] = useState(0);
@@ -110,6 +113,10 @@ function ControlsPanel({ refreshFlag }) {
 
   // This function refreshes the entire controls panel.
   const refreshControls = () => {
+    let cancelled = false;
+    setNames({});
+    setLayers([]);
+    setParameters([]);
     const intervalId = setInterval(() => {
         const model = LAppDelegate.getInstance()
           .getSubdelegate()?.getLive2DManager()?.getModel(0);
@@ -120,6 +127,10 @@ function ControlsPanel({ refreshFlag }) {
         }
         if (model?.ready || (model && model._model && model._modelSetting)) {
             setCustom(model.custom ? model : null);
+            setLayers(model.getLayerControls?.() ?? []);
+            model.displayInfo?.then(info => {
+              if (!cancelled) setNames(info);
+            });
             setMouth(0);
             // Update expressions.
             const availableExpressions = model.getAvailableExpressions();
@@ -176,7 +187,7 @@ function ControlsPanel({ refreshFlag }) {
             clearInterval(intervalId);
         }
     }, 100);
-    return () => clearInterval(intervalId);
+    return () => { cancelled = true; clearInterval(intervalId); };
   };
 
   useEffect(() => {
@@ -194,6 +205,10 @@ function ControlsPanel({ refreshFlag }) {
       .getModel(0);
     if (model) {
       model.setExpression(expression);
+      if (model.custom) {
+        setLayers(model.getLayerControls());
+        return;
+      }
       setTimeout(() => {
         syncParameters();
         storeExpParameters();
@@ -322,12 +337,17 @@ function ControlsPanel({ refreshFlag }) {
     }
   };
 
+  const changeLayer = (id, value) => {
+    custom.setLayer(id, value);
+    setLayers(custom.getLayerControls());
+  };
+
   // Parameter slider change handler.
   // Here we update the parameter by applying the delta from the baseline (expParameters).
   const handleParameterChange = (index, newValue) => {
     setParameters((prevParams) => {
       const newParams = [...prevParams];
-      newParams[index].value = newValue;
+      newParams[index] = {...newParams[index], value: newValue};
       return newParams;
     });
     const model = LAppDelegate.getInstance()
@@ -349,7 +369,7 @@ function ControlsPanel({ refreshFlag }) {
   const handleParameterCheckbox = (index) => {
     setParameters((prevParams) => {
       const newParams = [...prevParams];
-      newParams[index].enabled = !newParams[index].enabled;
+      newParams[index] = {...newParams[index], enabled: !newParams[index].enabled};
       return newParams;
     });
     const model = LAppDelegate.getInstance()
@@ -635,6 +655,22 @@ function ControlsPanel({ refreshFlag }) {
             custom.setMouth(value);
           }} />
       </label>}
+      {layers.length > 0 && <>
+        <h2>표정 레이어</h2>
+        <p className="layer-help">표정을 바꾸면 각 효과가 기본값으로 돌아갑니다.</p>
+        {layers.map(p => (
+          <div key={p.id} className="layer-control">
+            <label title={p.name}>
+              {parameterName(p.id, p.name)} <small>{p.id}</small>
+              <input type="range" min="0" max={p.maximum} step="0.001"
+                value={p.value} onChange={e => changeLayer(p.id, Number(e.target.value))} />
+            </label>
+            <output>{p.value.toFixed(3)}</output>
+            <button type="button" disabled={p.value === p.baseline}
+              onClick={() => changeLayer(p.id, p.baseline)}>초기화</button>
+          </div>
+        ))}
+      </>}
       {!custom && <h2>Parameters</h2>}
       {parameters.map((param, index) => (
         <div key={param.id.getString().s} style={{ marginBottom: '0.5rem' }}>
@@ -644,7 +680,11 @@ function ControlsPanel({ refreshFlag }) {
               checked={param.enabled}
               onChange={() => handleParameterCheckbox(index)}
             />
-            {param.id.getString().s}
+            <span title={names[param.id.getString().s]}>
+              {parameterName(param.id.getString().s, names[param.id.getString().s])}
+              {parameterName(param.id.getString().s, names[param.id.getString().s]) !== param.id.getString().s &&
+                <small className="parameter-id">{param.id.getString().s}</small>}
+            </span>
           </label>
           <br />
           <input

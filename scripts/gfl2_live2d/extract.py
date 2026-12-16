@@ -13,7 +13,7 @@ from typing import Any, Iterable
 
 from .asset_map import Asset, AssetMap
 from .catalog import Catalog
-from .custom import PrefabIndex
+from .custom import PrefabIndex, recover_parameters
 from .paths import AssetPathIndex
 from .references import UnityReferenceResolver
 from .unity import UnityReader
@@ -294,6 +294,9 @@ class Extractor:
         if not match:
             return None
         bundle, data = match
+        knobs = recover_parameters(data, temp_parent / result.model)
+        if knobs:
+            data = dict(data, parameters=knobs)
         stage = temp_parent / "prefab"
         stage.mkdir()
         model = stage / (result.model + ".custom.json")
