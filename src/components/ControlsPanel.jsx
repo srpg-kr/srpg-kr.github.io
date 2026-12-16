@@ -53,6 +53,9 @@ function BuyMeACoffeeButton({ user }) {
 function ControlsPanel({ refreshFlag }) {
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
   const [bgColor, setBgColor] = useColor(localStorage.getItem("bgcolor") || "#ffffffff");
+  const [custom, setCustom] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [mouth, setMouth] = useState(0);
   const [expressions, setExpressions] = useState([]);
   const [motionGroups, setMotionGroups] = useState([]);
   const [motions, setMotions] = useState([]);
@@ -107,12 +110,17 @@ function ControlsPanel({ refreshFlag }) {
 
   // This function refreshes the entire controls panel.
   const refreshControls = () => {
-    const model = LAppDelegate.getInstance()
-      .getSubdelegate()
-      .getLive2DManager()
-      .getModel(0);
     const intervalId = setInterval(() => {
-        if (model && model._model && model._modelSetting) {
+        const model = LAppDelegate.getInstance()
+          .getSubdelegate()?.getLive2DManager()?.getModel(0);
+        if (model?.error) {
+          setLoadError(model.error);
+          clearInterval(intervalId);
+          return;
+        }
+        if (model?.ready || (model && model._model && model._modelSetting)) {
+            setCustom(model.custom ? model : null);
+            setMouth(0);
             // Update expressions.
             const availableExpressions = model.getAvailableExpressions();
             setExpressions(availableExpressions);
@@ -168,26 +176,13 @@ function ControlsPanel({ refreshFlag }) {
             clearInterval(intervalId);
         }
     }, 100);
+    return () => clearInterval(intervalId);
   };
 
   useEffect(() => {
-    refreshControls();
+    setLoadError('');
+    return refreshControls();
   }, [refreshFlag]);
-
-  // Poll for the model until it is loaded, then refresh the controls.
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      const model = LAppDelegate.getInstance()
-        .getSubdelegate()
-        .getLive2DManager()
-        .getModel(0);
-      if (model && model._model && model._modelSetting) {
-        refreshControls();
-        clearInterval(intervalId);
-      }
-    }, 50);
-    return () => clearInterval(intervalId);
-  }, []);
 
   // When an expression is selected, reset parameters and load the expression.
   // Then, after a short delay, synchronize and store the new baseline parameters.
@@ -233,6 +228,7 @@ function ControlsPanel({ refreshFlag }) {
 
   const handleStartMotion = () => {
     if (!selectedMotion) return;
+    if (custom) return custom.play(selectedMotion);
     const separator = selectedMotion.lastIndexOf('_');
     if (separator === -1) {
       return;
@@ -419,8 +415,9 @@ function ControlsPanel({ refreshFlag }) {
           </div>
         </div>
       )}
+      {loadError && <p role="alert">{loadError}</p>}
       <h2>Expressions</h2>
-      <select onChange={handleExpressionChange}>
+      <select key={custom?.id || refreshFlag} onChange={handleExpressionChange}>
       <option value="">-- Select Expression --</option>
         {expressions.map((expr, idx) => (
           <option key={`${expr}-${idx}`} value={expr}>
@@ -429,6 +426,7 @@ function ControlsPanel({ refreshFlag }) {
         ))}
       </select>
 
+      {(!custom || motions.length > 0) && <>
       <h2>Motions</h2>
       <div>
         <label>Group:</label>
@@ -460,6 +458,8 @@ function ControlsPanel({ refreshFlag }) {
         </button>
       </div>
 
+      </>}
+      {!custom && <>
       <h2>Angles</h2>
       <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '0.5rem' }}>Angle</label>
       <div style={{ marginBottom: '0.5rem' }}>
@@ -615,6 +615,8 @@ function ControlsPanel({ refreshFlag }) {
         </div>
       </div>
 
+      </>}
+      {(!custom || custom.hasEyes) && <>
       <h2>Eye Blink</h2>
         <input
             type="checkbox"
@@ -623,7 +625,17 @@ function ControlsPanel({ refreshFlag }) {
         />
         Do Blinks
 
-      <h2>Parameters</h2>
+      </>}
+      {custom?.hasMouth && <label>
+        <h2>Mouth</h2>
+        <input type="range" min="0" max="1" step="0.01" value={mouth}
+          onChange={e => {
+            const value = Number(e.target.value);
+            setMouth(value);
+            custom.setMouth(value);
+          }} />
+      </label>}
+      {!custom && <h2>Parameters</h2>}
       {parameters.map((param, index) => (
         <div key={param.id.getString().s} style={{ marginBottom: '0.5rem' }}>
           <label>

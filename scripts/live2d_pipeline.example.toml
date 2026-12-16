@@ -1,0 +1,26 @@
+[paths]
+raw_vfs = true
+vfs_root = "C:/Assets/GFL2/GF2Decrypter-main/vfs"
+bundle_store = "C:/Assets/GFL2/GF2Decrypter-main/vfs/ext"
+# Optional one-time import on the first run. This preserves regular bundles
+# from the last manual downloader pass alongside the hidden VFS bundles.
+baseline_download_dir = "C:/Assets/GFL2/GF2Decrypter-main/vfs/Downloaded"
+assetstudio_cli = "C:/Assets/GFL2/Studio-main/vfs-cli/AssetStudio.CLI.exe"
+catalog_dumper = "C:/Assets/Addressables/AddressablesTools-master/Example/bin/Release/net9.0/Example.exe"
+asset_map = "C:/Assets/GFL2/GF2Decrypter-main/vfs/map/assets_map.json"
+catalog = "C:/Assets/GFL2/GF2Decrypter-main/vfs/catalogs/catalog_main_18558.bin.dumped.json"
+resources = "C:/Assets/l2d-assets/Resources"
+work_root = "C:/Assets/GFL2/GF2Decrypter-main/vfs/live2d-runs"
+
+[cdn]
+zone_api = "https://gf2-zoneinfo.sunborngame.com/zone/client_res_v1?type_id=3&version=2.0.2512.0.0.0.0&game_channel_id=5"
+platform_folder = "AssetBundles_Windows"
+vfs_name = "08dfe7d89b6fe56375d6dfec87ffcc8a"
+concurrency = 12
+retries = 8
+# Preserve the established downloader behavior: new files and size changes.
+compare_digest = false
+
+[model_roots]
+# Optional, only for a model whose report says its original root is unresolved:
+# CHA_Example_NPC_01 = "Assets/ArtsResource/2DRes/0ob/L2d/CHA_Example_NPC_01"

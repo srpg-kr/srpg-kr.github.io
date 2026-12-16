@@ -11,6 +11,7 @@ import shutil
 import subprocess
 
 from gfl2_live2d.catalog import Catalog
+from gfl2_live2d import virtual
 
 
 HIDDEN_BUNDLE_LIMIT = 512 * 1024
@@ -26,6 +27,9 @@ class LegacyBook:
 
 
 def hidden_bundles(bundle_store: Path) -> list[Path]:
+    if (bundle_store / virtual.INDEX).is_file():
+        return sorted(bundle_store / name for name, (_, _, length) in
+                      virtual.entries(bundle_store).items() if length < HIDDEN_BUNDLE_LIMIT)
     return sorted(
         (
             path
@@ -39,9 +43,8 @@ def hidden_bundles(bundle_store: Path) -> list[Path]:
 def hidden_bundle_fingerprint(sources: list[Path]) -> str:
     digest = hashlib.sha256()
     for source in sources:
-        stat = source.stat()
         digest.update(
-            f"{source.name.casefold()}:{stat.st_size}:{stat.st_mtime_ns}\n".encode()
+            f"{source.name.casefold()}:{virtual.size(source)}:{virtual.mtime(source)}\n".encode()
         )
     return digest.hexdigest()
 
@@ -85,7 +88,8 @@ def ensure_legacy_dump_cache(
         stage_dirs = [stage / str(index) for index in range(worker_count)]
         for directory in stage_dirs:
             directory.mkdir()
-        for index, source in enumerate(sources):
+        mounted = (bundle_store / virtual.INDEX).is_file()
+        for index, source in enumerate([] if mounted else sources):
             destination = stage_dirs[index % worker_count] / source.name
             try:
                 os.link(source, destination)
@@ -97,15 +101,20 @@ def ensure_legacy_dump_cache(
         dump_root.mkdir()
         print(
             f"Extracting typed legacy Books from {len(sources)} hidden bundles "
-            f"({sum(path.stat().st_size for path in sources) / 1024 / 1024:.1f} MiB)"
+            f"({sum(virtual.size(path) for path in sources) / 1024 / 1024:.1f} MiB)"
         )
         def export_partition(index: int) -> int:
             partition_output = dump_root / str(index)
             partition_output.mkdir()
             log_path = cache_dir / f"assetstudio-books-{index}.log"
+            env = os.environ.copy()
+            if mounted:
+                selection = stage_dirs[index] / "bundles.txt"
+                selection.write_text("\n".join(x.name for x in sources[index::worker_count]), encoding="ascii")
+                env["GFL2_BUNDLE_LIST"] = str(selection)
             command = [
                 str(assetstudio_cli),
-                str(stage_dirs[index]),
+                str(bundle_store if mounted else stage_dirs[index]),
                 str(partition_output),
                 "--game",
                 "GirlsFrontline",
@@ -125,7 +134,7 @@ def ensure_legacy_dump_cache(
             ]
             with log_path.open("w", encoding="utf-8", errors="replace") as log:
                 return subprocess.run(
-                    command, stdout=log, stderr=subprocess.STDOUT
+                    command, stdout=log, stderr=subprocess.STDOUT, env=env
                 ).returncode
 
         with ThreadPoolExecutor(max_workers=worker_count) as executor:

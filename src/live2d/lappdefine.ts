@@ -89,6 +89,7 @@ export const ModelDir_GFL2: string[] = [
   "CHA_Architect_NPC_SP",
   "CHA_ArmedFemale01_01",
   "CHA_ArmedMale01_01",
+  "CHA_Arp142_01",
   "CHA_Asteria_01",
   "CHA_Ateraxis_01",
   "CHA_Basti_01",
@@ -158,6 +159,7 @@ export const ModelDir_GFL2: string[] = [
   "CHA_Dandelion_M4_01",
   "CHA_Dandelion_NPC_01",
   "CHA_Dandelion_NPC_02",
+  "CHA_Dandelion_NPC_SP",
   "CHA_Dandely_Lose_01",
   "CHA_Darcular_NPC_01",
   "CHA_Daria_NPC_01",
@@ -304,6 +306,10 @@ export const ModelDir_GFL2: string[] = [
   "CHA_Lieutenant_NPC_01",
   "CHA_Lind_SSR_01",
   "CHA_Lisa_01",
+  "CHA_Lisbeth_01",
+  "CHA_Lisbeth_NPC_SP",
+  "CHA_LisbethGown_01",
+  "CHA_LisbethJr_01",
   "CHA_Littara_SR_01",
   "CHA_Liushi_01",
   "CHA_Lonnie_NPC_01",
@@ -339,11 +345,14 @@ export const ModelDir_GFL2: string[] = [
   "CHA_Mechty_SSR_01",
   "CHA_MedicalFemale01_01",
   "CHA_MedicalMale01_01",
+  "CHA_Medicdoll_01",
+  "CHA_MedicLisbeth_01",
   "CHA_Medquinn_01",
   "CHA_Medquinn_Suit_daily_02",
   "CHA_Medquinn_Suit_daily_03",
   "CHA_Misia_NPC_01",
   "CHA_Mityl_01",
+  "CHA_Mona_01",
   "CHA_Mopro1.5_NPC_01",
   "CHA_Mosinnagant_SSR_01",
   "CHA_MysteryMan_NPC_01",
@@ -416,6 +425,7 @@ export const ModelDir_GFL2: string[] = [
   "CHA_Sakura_SSR_01",
   "CHA_Sasha_01",
   "CHA_Scarecrow_01",
+  "CHA_SCARH_NPC_SP",
   "CHA_Seele_NPC_01",
   "CHA_Sergey_01",
   "CHA_Serika_01",
@@ -473,7 +483,9 @@ export const ModelDir_GFL2: string[] = [
   "CHA_Voymastina_SSR_01",
   "CHA_Voymastina_SSR_02",
   "CHA_Walker‌_01",
+  "CHA_Weiss_01",
   "CHA_Welrod_SSR_01",
+  "CHA_white‌sherry‌_01",
   "CHA_WildHunt__01",
   "CHA_Wolfgang_01",
   "CHA_WomanA_NPC_01",
@@ -743,7 +755,18 @@ export const ModelDir_StellarSora: string[] = [
   "StellarSora/assets/assetbundles/ui/quest/l2d_tour_male/tourguide_m_l"
 ];
 
-export type ModelSourceType = 'model3' | 'moc3';
+const customModels = new Set([
+  "CHA_Arp142_01",
+  "CHA_LisbethGown_01",
+  "CHA_Lisbeth_01",
+  "CHA_MedicLisbeth_01",
+  "CHA_Medicdoll_01",
+  "CHA_Mona_01",
+  "CHA_Weiss_01",
+  "CHA_white‌sherry‌_01"
+]);
+
+export type ModelSourceType = 'model3' | 'moc3' | 'custom';
 
 export type LocalizedNameMap = Record<string, string>;
 
@@ -852,7 +875,7 @@ export function getAvailableModels(gameIndex = 0): ModelDefinition[] {
         return {
           id: entry,
           displayName: entry,
-          sourceType: 'model3' as ModelSourceType,
+          sourceType: (customModels.has(entry) ? 'custom' : 'model3') as ModelSourceType,
           ...(displayNames ? { displayNames } : {}),
         };
       });

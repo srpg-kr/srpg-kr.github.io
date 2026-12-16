@@ -1,0 +1,19 @@
+[paths]
+raw_root = "C:/Assets/GFL2/GF2Decrypter-main/vfs/raw"
+bundle_store = "C:/Assets/GFL2/GF2Decrypter-main/vfs/ext"
+asset_map = "C:/Assets/GFL2/GF2Decrypter-main/vfs/map/assets_map.json"
+assetstudio_cli = "C:/Assets/GFL2/Studio-main/vfs-cli/AssetStudio.CLI.exe"
+catalog_dumper = "C:/Assets/Addressables/AddressablesTools-master/Example/bin/Release/net9.0/Example.exe"
+dummy_dlls = "C:/Assets/GFL2/GF2_CN_new"
+cache_root = "C:/Assets/GFL2/GF2Decrypter-main/vfs/book-runs"
+output_root = "../public/Books"
+
+# These seed the first incremental build and preserve the hand-written labels.
+# After the first build, existing public/Books/Parsed files are retained.
+baseline_parsed_dir = "C:/Assets/GFL2/CN Translation/anime-shooting-cn/Books/Parsed"
+manifest_overrides = "../public/parsed_books.json"
+
+[cdn]
+zone_api = "https://gf2-zoneinfo.sunborngame.com/zone/client_res_v1?type_id=3&version=2.0.2512.0.0.0.0&game_channel_id=5"
+translation_url = "https://raw.githubusercontent.com/nemasdf/haguel-baefo/main/LangPackageTableCnData.bytes"
+platform_folder = "AssetBundles_Windows"

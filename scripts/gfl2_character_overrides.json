@@ -1,4 +1,14 @@
 {
+  "translatedNames": {
+    "莉丝贝特": "리스베트",
+    "魏丝": "바이스"
+  },
+  "pendingNamed": {
+    "Arp142": { "aliases": ["阿普142"], "en": "Arp 142", "fallback": "아르프 142" },
+    "Mona": { "aliases": ["莫娜", "莫娜NPC"], "fallback": "모나" },
+    "Weiss": { "aliases": ["魏丝"], "fallback": "바이스" },
+    "WhiteSherry": { "aliases": ["白雪莉"], "en": "White Sherry", "fallback": "White Sherry" }
+  },
   "named": {
     "6P62": { "aliases": ["6P62"] },
     "Ada": { "aliases": ["佐伊"], "en": "Zoe", "ko": "조이" },
@@ -92,6 +102,7 @@
     "Ruchey": { "aliases": ["乌琪", "乌琪SSR"], "ko": "루체" },
     "Rurik": { "aliases": ["留里克"], "ko": "류리크" },
     "Sasha": { "aliases": ["萨沙"], "ko": "사샤" },
+    "SCARH": { "aliases": ["SCAR-H", "月亮一代"], "en": "SCAR-H", "fallback": "SCAR-H" },
     "Scarecrow": { "aliases": ["稻草人"], "ko": "스케어크로우" },
     "Sergey": { "aliases": ["谢尔盖", "谢尔盖上校"] },
     "Serika": { "aliases": ["塞莉卡"], "ko": "세리카" },
@@ -117,6 +128,9 @@
     "Zimmermann": { "aliases": ["齐默尔曼", "齐默尔曼（里）"], "ko": "치머만" }
   },
   "assetAliases": {
+    "LisbethJr": "Lisbeth",
+    "LisbethGown": "Lisbeth",
+    "MedicLisbeth": "Lisbeth",
     "Acicular": "Igla",
     "AK12": "Koleda",
     "Alf": "Alva",
@@ -138,6 +152,11 @@
     "Starvoid": "Ateraxis"
   },
   "bookRoleAliases": {
+    "莉丝贝特萝莉": "Lisbeth",
+    "莉丝贝特一代": "Lisbeth",
+    "莉丝贝特投放": "Lisbeth",
+    "莉丝贝特医疗人形": "Lisbeth",
+    "丹德莱一代": "Dandelion",
     "中年女性": "MAwomen",
     "检察员": "Inspector",
     "星渊（少女）": "Ateraxis",
@@ -161,6 +180,7 @@
     "瓦利亚": "绿区男孩"
   },
   "shared": {
+    "Medicdoll": ["의료 인형", "Medical doll"],
     "RNDmale": ["공용 남성 NPC", "Generic male NPC"],
     "RNDfemale": ["공용 여성 NPC", "Generic female NPC"],
     "Soldier01": ["병사", "Soldier"],
@@ -199,6 +219,12 @@
     "YoungWorker": ["젊은 노동자", "Young worker"]
   },
   "modelVariants": {
+    "CHA_LisbethJr_01": ["어린 시절", "Childhood"],
+    "CHA_LisbethGown_01": ["가운", "Gown"],
+    "CHA_MedicLisbeth_01": ["의료 인형", "Medical doll"],
+    "CHA_Lisbeth_NPC_SP": ["소전1 회상", "GFL1 flashback"],
+    "CHA_SCARH_NPC_SP": ["소전1 회상", "GFL1 flashback"],
+    "CHA_Dandelion_NPC_SP": ["소전1 회상", "GFL1 flashback"],
     "CHA_Commander1_01": ["타입 1 · 모델 01", "Type 1 · Model 01"],
     "CHA_Commander1_02": ["타입 1 · 모델 02", "Type 1 · Model 02"],
     "CHA_Commander2_01": ["타입 2 · 모델 01", "Type 2 · Model 01"],

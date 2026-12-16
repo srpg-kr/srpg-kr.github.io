@@ -6,6 +6,14 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   base: '/',
+  server: {
+    fs: {
+      allow: [
+        resolve(__dirname),
+        resolve('C:/Assets/l2d-assets/Resources'),
+      ],
+    },
+  },
   build: {
     rollupOptions: {
       input: {

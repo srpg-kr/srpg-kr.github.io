@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
+from . import virtual
 from pathlib import Path
 import re
 import shutil
@@ -31,7 +32,12 @@ class UnityReader:
         if source in self._cache:
             self._cache.move_to_end(source)
             return self._cache[source]
-        env = self.UnityPy.load(str(source))
+        if virtual.is_virtual(source):
+            import io
+            with io.BufferedReader(virtual.BundleStream(source), 32768) as stream:
+                env = self.UnityPy.load(stream)
+        else:
+            env = self.UnityPy.load(str(source))
         self._cache[source] = env
         while len(self._cache) > self.cache_size:
             self._cache.popitem(last=False)
@@ -69,6 +75,20 @@ class UnityReader:
         import json
 
         return json.loads(self.text_bytes(source, path_id).decode("utf-8-sig"))
+
+    def indexed_moc(self, source: Path, path_id: int, canonical: str) -> bytes:
+        obj = self.object(source, path_id)
+        raw = bytes(obj.get_raw_data())
+        # Unity 2019 MonoBehaviour: aligned UTF-8 name, then a byte array.
+        length = int.from_bytes(raw[28:32], "little")
+        offset = (32 + length + 3) & ~3
+        name = raw[32:32 + length].decode("utf8")
+        size = int.from_bytes(raw[offset:offset + 4], "little")
+        data = raw[offset + 4:offset + 4 + size]
+        if (obj.type.name != "MonoBehaviour" or name.casefold() != canonical.casefold()
+                or len(data) != size or not data.startswith(b"MOC3")):
+            raise ValueError(f"Invalid indexed Moc for {canonical} in {source}")
+        return data
 
     def moc_bytes(self, source: Path, model_name: str) -> bytes:
         candidates: list[tuple[bool, bytes]] = []
@@ -116,10 +136,10 @@ class UnityReader:
             # Some VFS entries are raw serialized/resource files rather than
             # UnityFS bundles. The modified AssetStudio loader understands
             # them, while UnityPy intentionally does not.
-            self._save_texture_with_assetstudio(destination, name, container)
+            self._save_texture_with_assetstudio(destination, name, container, source)
 
     def _save_texture_with_assetstudio(
-        self, destination: Path, name: str, container: str
+        self, destination: Path, name: str, container: str, source: Path
     ) -> None:
         if self.assetstudio_cli is None or self.asset_map_path is None:
             raise RuntimeError("AssetStudio paths are required to export this raw Texture2D")
@@ -127,7 +147,7 @@ class UnityReader:
             output = Path(directory)
             command = [
                 str(self.assetstudio_cli),
-                str(self.asset_map_path.parent),
+                str(source.parent if virtual.is_virtual(source) else self.asset_map_path.parent),
                 str(output),
                 "--game",
                 "GirlsFrontline",

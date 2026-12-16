@@ -1,6 +1,7 @@
 {
   "source": {
-    "tables": "1214807-29758",
+    "tables": "1232522-30501",
+    "translationTables": "1214807-29758",
     "translationSha256": "94c53690922f883a63412f0997da0a307a488688d401daa24e2e4bcddac5ffeb",
     "books": {
       "cached": 18,
@@ -2570,6 +2571,23 @@
         "KuroSSR"
       ]
     },
+    "gun:75": {
+      "kind": "playable",
+      "en": "Lisbeth",
+      "ko": "리스베트",
+      "aliases": [
+        "Lisbeth",
+        "莉丝贝特",
+        "LisbethSSR",
+        "LisbethJr",
+        "LisbethGown",
+        "MedicLisbeth",
+        "莉丝贝特萝莉",
+        "莉丝贝特一代",
+        "莉丝贝特投放",
+        "莉丝贝特医疗人形"
+      ]
+    },
     "gun:8": {
       "kind": "playable",
       "en": "Sharkry",
@@ -2893,6 +2911,15 @@
       "aliases": [
         "Architect",
         "建筑师"
+      ]
+    },
+    "npc:arp142": {
+      "kind": "named",
+      "en": "Arp 142",
+      "ko": "아르프 142",
+      "aliases": [
+        "Arp142",
+        "阿普142"
       ]
     },
     "npc:ateraxis": {
@@ -3658,7 +3685,8 @@
         "丹德莱",
         "丹德莱战斗",
         "丹德莱炸毛",
-        "Dandely"
+        "Dandely",
+        "丹德莱一代"
       ],
       "sceneCodes": [
         "A28002",
@@ -4819,6 +4847,22 @@
       "aliases": [
         "Kamil",
         "卡米尔"
+      ],
+      "sceneCodes": [
+        "A31006",
+        "A31008",
+        "A31009",
+        "A31010",
+        "A31012",
+        "A31026",
+        "A31029"
+      ],
+      "firstSeen": [
+        {
+          "code": "A31006",
+          "title": "꿈속의 네버랜드",
+          "kind": "이벤트"
+        }
       ]
     },
     "npc:kano": {
@@ -5856,6 +5900,16 @@
         }
       ]
     },
+    "npc:mona": {
+      "kind": "named",
+      "en": "Mona",
+      "ko": "모나",
+      "aliases": [
+        "Mona",
+        "莫娜",
+        "莫娜NPC"
+      ]
+    },
     "npc:mopro15": {
       "kind": "named",
       "en": "Mopro1.5",
@@ -6692,6 +6746,29 @@
       "aliases": [
         "Sasha",
         "萨沙"
+      ],
+      "sceneCodes": [
+        "A31006",
+        "A31008",
+        "A31009",
+        "A31010",
+        "A31012",
+        "A31017",
+        "A31019",
+        "A31020",
+        "A31022",
+        "A31023",
+        "A31024",
+        "A31026",
+        "A31028",
+        "A31029"
+      ],
+      "firstSeen": [
+        {
+          "code": "A31006",
+          "title": "꿈속의 네버랜드",
+          "kind": "이벤트"
+        }
       ]
     },
     "npc:scarecrow": {
@@ -6701,6 +6778,16 @@
       "aliases": [
         "Scarecrow",
         "稻草人"
+      ]
+    },
+    "npc:scarh": {
+      "kind": "named",
+      "en": "SCAR-H",
+      "ko": "SCAR-H",
+      "aliases": [
+        "SCARH",
+        "SCAR-H",
+        "月亮一代"
       ]
     },
     "npc:seele": {
@@ -7201,6 +7288,7 @@
         "A31019",
         "A31020",
         "A31022",
+        "A31026",
         "A31029"
       ],
       "firstSeen": [
@@ -7265,6 +7353,24 @@
       "aliases": [
         "Walker",
         "沃克"
+      ]
+    },
+    "npc:weiss": {
+      "kind": "named",
+      "en": "Weiss",
+      "ko": "바이스",
+      "aliases": [
+        "Weiss",
+        "魏丝"
+      ]
+    },
+    "npc:whitesherry": {
+      "kind": "named",
+      "en": "White Sherry",
+      "ko": "White Sherry",
+      "aliases": [
+        "WhiteSherry",
+        "白雪莉"
       ]
     },
     "npc:wildhunt": {
@@ -7596,6 +7702,14 @@
       "en": "Male medic",
       "aliases": [
         "MedicalMale01"
+      ]
+    },
+    "shared:medicdoll": {
+      "kind": "shared",
+      "ko": "의료 인형",
+      "en": "Medical doll",
+      "aliases": [
+        "Medicdoll"
       ]
     },
     "shared:nobleguardian": {
@@ -7958,6 +8072,13 @@
     },
     "CHA_ArmedMale01_01": {
       "character": "shared:armedmale01",
+      "variant": [
+        "모델 01",
+        "Model 01"
+      ]
+    },
+    "CHA_Arp142_01": {
+      "character": "npc:arp142",
       "variant": [
         "모델 01",
         "Model 01"
@@ -8374,6 +8495,13 @@
       "variant": [
         "NPC 02",
         "NPC 02"
+      ]
+    },
+    "CHA_Dandelion_NPC_SP": {
+      "character": "npc:dandelion",
+      "variant": [
+        "소전1 회상",
+        "GFL1 flashback"
       ]
     },
     "CHA_Dandely_Lose_01": {
@@ -9265,6 +9393,34 @@
         "Model 01"
       ]
     },
+    "CHA_LisbethGown_01": {
+      "character": "gun:75",
+      "variant": [
+        "가운",
+        "Gown"
+      ]
+    },
+    "CHA_LisbethJr_01": {
+      "character": "gun:75",
+      "variant": [
+        "어린 시절",
+        "Childhood"
+      ]
+    },
+    "CHA_Lisbeth_01": {
+      "character": "gun:75",
+      "variant": [
+        "모델 01",
+        "Model 01"
+      ]
+    },
+    "CHA_Lisbeth_NPC_SP": {
+      "character": "gun:75",
+      "variant": [
+        "소전1 회상",
+        "GFL1 flashback"
+      ]
+    },
     "CHA_Littara_SR_01": {
       "character": "gun:23",
       "variant": [
@@ -9433,6 +9589,13 @@
         "Default (SSR)"
       ]
     },
+    "CHA_MedicLisbeth_01": {
+      "character": "gun:75",
+      "variant": [
+        "의료 인형",
+        "Medical doll"
+      ]
+    },
     "CHA_MedicalFemale01_01": {
       "character": "shared:medicalfemale01",
       "variant": [
@@ -9442,6 +9605,13 @@
     },
     "CHA_MedicalMale01_01": {
       "character": "shared:medicalmale01",
+      "variant": [
+        "모델 01",
+        "Model 01"
+      ]
+    },
+    "CHA_Medicdoll_01": {
+      "character": "shared:medicdoll",
       "variant": [
         "모델 01",
         "Model 01"
@@ -9477,6 +9647,13 @@
     },
     "CHA_Mityl_01": {
       "character": "gun:62",
+      "variant": [
+        "모델 01",
+        "Model 01"
+      ]
+    },
+    "CHA_Mona_01": {
+      "character": "npc:mona",
       "variant": [
         "모델 01",
         "Model 01"
@@ -9893,6 +10070,13 @@
       "variant": [
         "스토리",
         "Story"
+      ]
+    },
+    "CHA_SCARH_NPC_SP": {
+      "character": "npc:scarh",
+      "variant": [
+        "소전1 회상",
+        "GFL1 flashback"
       ]
     },
     "CHA_Sabrina_SSR_01": {
@@ -10315,6 +10499,13 @@
         "Model 01"
       ]
     },
+    "CHA_Weiss_01": {
+      "character": "npc:weiss",
+      "variant": [
+        "모델 01",
+        "Model 01"
+      ]
+    },
     "CHA_Welrod_SSR_01": {
       "character": "gun:48",
       "variant": [
@@ -10460,6 +10651,13 @@
       "variant": [
         "스토리",
         "Story"
+      ]
+    },
+    "CHA_white‌sherry‌_01": {
+      "character": "npc:whitesherry",
+      "variant": [
+        "모델 01",
+        "Model 01"
       ]
     }
   }

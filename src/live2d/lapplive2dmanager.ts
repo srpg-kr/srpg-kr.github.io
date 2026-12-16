@@ -11,6 +11,7 @@ import { ACubismMotion } from '@framework/motion/acubismmotion';
 import { csmVector } from '@framework/type/csmvector';
 
 import * as LAppDefine from './lappdefine';
+import { CustomLive2D } from './customlive2d';
 import { LAppModel } from './lappmodel';
 import { LAppPal } from './lapppal';
 import { LAppSubdelegate } from './lappsubdelegate';
@@ -24,6 +25,8 @@ export class LAppLive2DManager {
    * 現在のシーンで保持しているすべてのモデルを解放する
    */
   private releaseAllModel(): void {
+    this.custom?.release();
+    this.custom = undefined;
     this._models.clear();
   }
 
@@ -35,7 +38,7 @@ export class LAppLive2DManager {
    */
   public onTouch(x: number, y: number): void {
     const model: LAppModel = this._models.at(0);
-    if (model) {
+    if (model || this.custom) {
       this._shouldDrag = true;
       this._lastDrag.x = x;
       this._lastDrag.y = y;
@@ -50,7 +53,7 @@ export class LAppLive2DManager {
    */
   public onDrag(x: number, y: number): void {
     const model: LAppModel = this._models.at(0);
-    if (this._shouldDrag && model && x != 0 && y != 0) {
+    if (this._shouldDrag && (model || this.custom) && x != 0 && y != 0) {
       this._translate.x += x - this._lastDrag.x;
       this._translate.y += y - this._lastDrag.y;
       this._lastDrag.x = x;
@@ -97,6 +100,10 @@ export class LAppLive2DManager {
    * モデルの更新処理及び描画処理を行う
    */
   public onUpdate(): void {
+    if (this.custom) {
+      this.custom.draw(this._zoom, this._translate.x, this._translate.y);
+      return;
+    }
     const { width, height } = this._subdelegate.getCanvas();
 
     const projection: CubismMatrix44 = new CubismMatrix44();
@@ -161,6 +168,13 @@ export class LAppLive2DManager {
       return;
     }
     const entry = models[index % models.length];
+    if (entry.sourceType === 'custom') {
+      this.releaseAllModel();
+      this.custom = new CustomLive2D(entry.id,
+        this._subdelegate.getGlManager().getGl() as WebGL2RenderingContext,
+        LAppDefine.ResourcesPath.replace(/\/+$/, '') + '/' + entry.id + '/');
+      return;
+    }
     const source = this.resolveModelSource(entry.id, entry.sourceType);
     if (!source) {
       if (LAppDefine.DebugLogEnable) {
@@ -196,7 +210,10 @@ export class LAppLive2DManager {
     this.changeScene(this._sceneIndex);
   }
 
-  public getModel(index: number = 0) : LAppModel {
+  private custom?: CustomLive2D;
+
+  public getModel(index: number = 0): LAppModel | CustomLive2D {
+    if (index === 0 && this.custom) return this.custom;
     return this._models.at(index);
   }
 
@@ -243,7 +260,7 @@ export class LAppLive2DManager {
   /**
    * 解放する。
    */
-  public release(): void {}
+  public release(): void { this.releaseAllModel(); }
 
   /**
    * 初期化する。

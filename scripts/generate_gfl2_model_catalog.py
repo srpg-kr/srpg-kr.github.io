@@ -135,6 +135,17 @@ def rankless(code: str) -> str:
     return re.sub(r'(?:SSR|SR|(?<=_)R)$', '', code, flags=re.I).rstrip('_')
 
 
+def align_names(current, original, translation):
+    """Language IDs move between releases. Only reuse unambiguous short names."""
+    names = defaultdict(set)
+    for identifier, source in original.items():
+        label = translation.get(identifier)
+        if source and len(source) <= 40 and label and len(label) <= 60:
+            names[source].add(label)
+    return {identifier: next(iter(names[source])) for identifier, source in current.items()
+            if source in names and len(names[source]) == 1}
+
+
 def generate(args) -> dict:
     ids = json.loads(re.search(r'ModelDir_GFL2: string\[\] = (\[.*?\]);',
                                MODEL_LIST.read_text(encoding='utf-8'), re.S)[1])
@@ -148,6 +159,16 @@ def generate(args) -> dict:
             return parse_table_bytes(archive.read(filename), source=filename)
 
         cn = {first_int(row, 1): first_text(row, 2) for row in table('LangPackageTableCnData')}
+        if args.translation_tables:
+            with ZipFile(args.translation_tables) as reference:
+                filename = 'LangPackageTableCnData.bytes'
+                original = {first_int(row, 1): first_text(row, 2) for row in
+                            parse_table_bytes(reference.read(filename), source=filename)}
+            ko = align_names(cn, original, ko)
+            del original
+        for identifier, source in cn.items():
+            if source in overrides.get('translatedNames', {}):
+                ko.setdefault(identifier, overrides['translatedNames'][source])
         speaker_roles = {}
         reviewed_roles = overrides.get('bookSpeakerRoles', {})
         if reviewed_roles:
@@ -204,14 +225,19 @@ def generate(args) -> dict:
         for value in names:
             add_alias(aliases, value, character)
 
-    for base, values in overrides['named'].items():
+    # Some releases ship model definitions before their Moc becomes available.
+    pending = {base: values for base, values in overrides.get('pendingNamed', {}).items()
+               if key(base) in stem_keys}
+    for base, values in (pending | overrides['named']).items():
         if key(base) not in stem_keys:
             raise ValueError(f'Unknown model stem in named overrides: {base}')
         character = f'npc:{key(base)}'
         names = [base, *values['aliases']]
         translated = {name for value in values['aliases'] for name in localized.get(value, ())}
         preferred_name = values.get('ko')
-        if len(translated) == 1:
+        if not translated and values.get('fallback'):
+            name = values['fallback']
+        elif len(translated) == 1:
             name = next(iter(translated))
         else:
             name = preferred_name if preferred_name in translated else ''
@@ -328,7 +354,9 @@ def generate(args) -> dict:
     print('Story Books:', dict(book_sources), 'of', len(books), 'indexed; characters with appearances:',
           sum(bool(characters[character].get('firstSeen')) for character in used))
     return {
-        'source': {'tables': args.tables.parent.name, 'translationSha256': hashlib.sha256(args.translation.read_bytes()).hexdigest(),
+        'source': {'tables': args.tables.parent.name,
+                   **({'translationTables': args.translation_tables.parent.name} if args.translation_tables else {}),
+                   'translationSha256': hashlib.sha256(args.translation.read_bytes()).hexdigest(),
                    'books': dict(sorted(book_sources.items())), 'indexedBooks': len(books)},
         'characters': {character: characters[character] for character in sorted(used)},
         'models': dict(sorted(models.items())),
@@ -340,6 +368,8 @@ def main():
     for name in ('tables', 'translation', 'book-cache', 'legacy-dumps', 'asset-map', 'catalog'):
         parser.add_argument(f'--{name}', required=True, type=Path)
     parser.add_argument('--output', type=Path, default=OUTPUT)
+    parser.add_argument('--translation-tables', type=Path,
+                        help='Original table archive matching an older Korean patch')
     args = parser.parse_args()
     data = generate(args)
     args.output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

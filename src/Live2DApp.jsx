@@ -117,8 +117,8 @@ function Live2DApp({ gameId = 0 }) {
     if (!gl) return;
     subdelegate.onResize();
 
-    const modelSetting = subdelegate.getLive2DManager().getModel(0)._modelSetting;
-    const filename = modelSetting.getModelFileName().replace('.moc3', '.png');
+    const model = subdelegate.getLive2DManager().getModel(0);
+    const filename = model.custom ? model.id + '.png' : model._modelSetting.getModelFileName().replace('.moc3', '.png');
 
     subdelegate.update();
 
